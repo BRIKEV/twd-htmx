@@ -21,9 +21,9 @@ No bundler, no `npm install twd-js`. `public/index.html` loads HTMX from a CDN a
 <script type="importmap">
   {
     "imports": {
-      "twd-js": "https://esm.sh/twd-js@1.18.0",
-      "twd-js/runner": "https://esm.sh/twd-js@1.18.0/runner",
-      "twd-js/bundled": "https://esm.sh/twd-js@1.18.0/bundled"
+      "twd-js": "https://esm.sh/twd-js@1.19.0",
+      "twd-js/runner": "https://esm.sh/twd-js@1.19.0/runner",
+      "twd-js/bundled": "https://esm.sh/twd-js@1.19.0/bundled"
     }
   }
 </script>
