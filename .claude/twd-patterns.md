@@ -27,10 +27,10 @@ this repo's `*.twd.js` tests; use `--test` to target specific tests.
 
 ### Runner Commands
 
-twd-cli drives its own headless browser — only the dev server has to be up (`npm run dev`).
+twd-cli drives its own headless browser and starts the server from `webServer.command` (`npm start`) when http://localhost:3000 is not already answering. If a server is already up, it reuses that one and leaves it running.
 
 ```bash
-# Run all tests
+# Run all tests (starts the server if needed)
 npm run test:ci
 
 # Run specific tests by name (matches "suite > test", case-insensitive; repeatable)

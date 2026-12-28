@@ -21,9 +21,9 @@ No bundler, no `npm install twd-js`. `public/index.html` loads HTMX from a CDN a
 <script type="importmap">
   {
     "imports": {
-      "twd-js": "https://esm.sh/twd-js@1.8.2",
-      "twd-js/runner": "https://esm.sh/twd-js@1.8.2/runner",
-      "twd-js/bundled": "https://esm.sh/twd-js@1.8.2/bundled"
+      "twd-js": "https://esm.sh/twd-js@1.18.0",
+      "twd-js/runner": "https://esm.sh/twd-js@1.18.0/runner",
+      "twd-js/bundled": "https://esm.sh/twd-js@1.18.0/bundled"
     }
   }
 </script>
@@ -54,11 +54,14 @@ npm run dev
 
 Open http://localhost:3000. The TWD sidebar appears on the left. Click "Load todos", then run the tests from the sidebar.
 
+To run the tests headless, use `npm run test:ci`. `twd-cli` starts the Express server from `webServer` in `twd.config.json` when nothing is already listening on port 3000.
+
 Scripts:
 
 - `npm run dev` - Express server with file watching
-- `npm run start` - Express server (used in CI)
+- `npm run start` - Express server (used by `twd-cli` via `webServer`)
+- `npm run test:ci` - Headless TWD tests
 
 ## CI
 
-`.github/workflows/ci.yml` starts the server and runs the tests headless with the [`twd-cli` GitHub Action](https://github.com/BRIKEV/twd-cli). Contract testing is not used here: contracts validate JSON payloads, and HTMX endpoints return HTML.
+`.github/workflows/ci.yml` runs the tests headless with the [`twd-cli` GitHub Action](https://github.com/BRIKEV/twd-cli). `twd-cli` starts the server from `webServer.command` (`npm start`) and stops it when the run ends. Contract testing is not used here: contracts validate JSON payloads, and HTMX endpoints return HTML.
