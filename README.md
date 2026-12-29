@@ -2,7 +2,7 @@
 
 A small todo app built with [htmx](https://htmx.org/) and an Express server that returns HTML, tested with [TWD (Test While Developing)](https://twd.dev/). There is no bundler and no build step: htmx and TWD are loaded from a CDN. Use it to see what TWD gives you, one step at a time.
 
-![TWD sidebar next to an htmx todo app: a test fills in the form, the server returns the new list as HTML, and then Run All runs the counter and todo tests](docs/twd-sidebar.gif)
+![TWD sidebar next to an htmx task table: a test saves a row with a repeated title, the server sends the row back with error messages, the test fixes them, and then Run All runs every test](docs/twd-sidebar.gif)
 
 Those are real tests, clicking through the real app in the browser. Nothing is mocked: every request goes to the Express server.
 
@@ -11,7 +11,7 @@ Those are real tests, clicking through the real app in the browser. Nothing is m
 | [1. Set up TWD without a bundler](#1-set-up-twd-without-a-bundler) | An import map and one function call |
 | [2. Watch tests in the browser](#2-watch-tests-in-the-browser) | A sidebar next to your app that runs tests while you code |
 | [3. Read a test](#3-read-a-test) | Reset the server, use the page, check the result |
-| [4. What is particular to htmx](#4-what-is-particular-to-htmx) | Fresh pages, settling and error responses |
+| [4. What is particular to htmx](#4-what-is-particular-to-htmx) | Fresh pages, settling, error responses and out-of-band swaps |
 | [5. Run them headlessly](#5-run-them-headlessly) | The same tests in the terminal, ready for CI |
 | [6. Contract testing, and why it is not used here](#6-contract-testing-and-why-it-is-not-used-here) | What a contract can and cannot check when the API returns HTML |
 | [7. Server coverage](#7-server-coverage) | Which lines of the server your tests never reach |
@@ -51,6 +51,7 @@ const { initTWD } = await import('twd-js/bundled');
 initTWD(
   {
     './tests/counter.twd.test.js': () => import('/tests/counter.twd.test.js'),
+    './tests/taskTable.twd.test.js': () => import('/tests/taskTable.twd.test.js'),
     './tests/todoList.twd.test.js': () => import('/tests/todoList.twd.test.js'),
   },
   {
@@ -135,6 +136,34 @@ await userEvent.click(deleteButton); // the server answers 404
 twd.should(await screenDom.findByText('This todo no longer exists.'), 'be.visible');
 ```
 
+**A form with errors is a 422.** The [task table](http://localhost:3000/table) validates on the server, which answers 422 with the same row, the values and the messages. The `htmx-config` in `index.html` allows that one status to be swapped:
+
+```html
+{"code": "422", "swap": true},
+```
+
+![An htmx table row is edited: the server rejects a repeated title and a wrong email, both messages appear in the row, and the fixed row is saved while a TWD test drives the page](docs/task-table.gif)
+
+A test sees it as any user would. In [`taskTable.twd.test.js`](public/tests/taskTable.twd.test.js):
+
+```js
+await replaceText('Task', 'Renew the certificates');
+await userEvent.click(await screenDom.findByRole('button', { name: 'Save' }));
+
+twd.should(await screenDom.findByText('Another task already has this title.'), 'be.visible');
+```
+
+**One response can update two places.** A search returns the rows and also the number of tasks, marked with `hx-swap-oob`. Wait for that number to know that the search is done:
+
+```js
+await userEvent.type(search, 'grace');
+twd.should(await screenDom.findByText('2 tasks'), 'be.visible');
+```
+
+Use `hx-swap-oob` only in fragments. `openPage` found this mistake for us: when the full page also had the attribute, htmx took the number out of the page.
+
+**Links must not replace the whole `<body>`.** The TWD sidebar is inside it. The links use `hx-boost` with `hx-target="#app"`, so only the app is swapped.
+
 **JavaScript has to run again after a swap.** The counter is set up inside `htmx.onLoad`, which runs for the first page and for all swapped content.
 
 ## 5. Run them headlessly
@@ -192,7 +221,7 @@ npm run collect:coverage:html   # then open coverage/index.html
 
 If `npm run dev` is still running, stop it first. `twd-cli` would use that server, which has no coverage turned on.
 
-Look at the uncovered lines rather than the total. They show that no test empties the list: a good first one to write yourself.
+Look at the uncovered lines rather than the total. They show that no test empties the todo list or cancels an edit: good first ones to write yourself.
 
 This does not include the JavaScript in `public/src`. TWD's own [coverage](https://twd.dev/coverage) needs instrumented code, which normally comes from a bundler, so `coverage` is `false` in `twd.config.json`.
 
@@ -226,6 +255,9 @@ public/
 └── tests/               # TWD tests
 server/
 ├── server.js            # Routes that return HTML fragments
+├── taskViews.js         # HTML of the task table and its form
+├── tasks.js             # Tasks: search and validation
+├── html.js              # Escaping
 └── data.js              # In-memory data and its reset
 twd.config.json          # twd-cli: server command and recording
 ```

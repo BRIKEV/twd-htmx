@@ -34,6 +34,7 @@ if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
   initTWD(
     {
       './tests/counter.twd.test.js': () => import('/tests/counter.twd.test.js'),
+      './tests/taskTable.twd.test.js': () => import('/tests/taskTable.twd.test.js'),
       './tests/todoList.twd.test.js': () => import('/tests/todoList.twd.test.js'),
     },
     {

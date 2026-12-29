@@ -8,6 +8,18 @@
     <!-- htmx from a CDN (https://htmx.org/docs/#installing). No build step. -->
     <script src="https://unpkg.com/htmx.org@2.0.10/dist/htmx.min.js"></script>
 
+    <!-- A 422 is a form with error messages, so htmx has to swap it. The other
+         rules are the htmx defaults. -->
+    <meta
+      name="htmx-config"
+      content='{"responseHandling": [
+        {"code": "204", "swap": false},
+        {"code": "[23]..", "swap": true},
+        {"code": "422", "swap": true},
+        {"code": "[45]..", "swap": false, "error": true}
+      ]}'
+    />
+
     <!-- TWD from a CDN via an import map. Same approach as the vanilla example. -->
     <script type="importmap">
       {
@@ -23,11 +35,17 @@
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <header class="top">
-      <strong>twd-htmx</strong>
-    </header>
+    <!-- hx-boost turns the links into requests that swap only #app. Without the
+         target, htmx would replace the whole <body>, and the TWD sidebar with it. -->
+    <div id="app" hx-history-elt>
+      <header class="top">
+        <strong>twd-htmx</strong>
+        <nav hx-boost="true" hx-target="#app" hx-select="#app" hx-swap="outerHTML">
+          <a href="/" aria-current="page">Todos</a>
+          <a href="/table">Task table</a>
+        </nav>
+      </header>
 
-    <div id="app">
       <main>
         <div class="hero">
           <h1>Welcome to TWD</h1>

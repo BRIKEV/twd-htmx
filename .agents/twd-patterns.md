@@ -51,6 +51,7 @@ import { openPage } from './openPage.js';
 
 ```javascript
 await openPage('/');
+await openPage('/table');
 ```
 
 Use `openPage`, not `twd.visit` alone: a visit changes the URL but not the document, so the
@@ -72,4 +73,5 @@ clicks as soon as it is visible.
 
 ## API Service Types
 
-The backend routes (HTML fragments for HTMX) are in: `server/server.js`, seed data in `server/data.js`.
+The backend routes (HTML fragments for HTMX) are in: `server/server.js`, seed data in `server/data.js` (todos) and `server/tasks.js` (task table).
+The table's HTML is in `server/taskViews.js`. An invalid form is answered with 422 and the form row again.
