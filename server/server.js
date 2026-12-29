@@ -15,13 +15,15 @@ const escapeHtml = (value) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-// A single todo, as an HTML fragment. HTMX swaps HTML, not JSON.
+// A single todo, as an HTML fragment. htmx swaps HTML, not JSON.
 const todoItem = (todo) => `
   <li id="todo-${escapeHtml(todo.id)}">
     <h3>${escapeHtml(todo.title)}</h3>
     <p>${escapeHtml(todo.description)}</p>
     <span>Date: ${escapeHtml(todo.date)}</span>
     <button
+      class="btn danger"
+      aria-label="Delete ${escapeHtml(todo.title)}"
       hx-delete="/api/todos/${escapeHtml(todo.id)}"
       hx-target="#todo-${escapeHtml(todo.id)}"
       hx-swap="outerHTML"
@@ -48,7 +50,10 @@ app.post('/api/todos', (req, res) => {
 });
 
 app.delete('/api/todos/:id', (req, res) => {
-  removeTodo(req.params.id);
+  if (!removeTodo(req.params.id)) {
+    res.status(404).type('text').send('This todo no longer exists.');
+    return;
+  }
   // Empty body + outerHTML swap on the row removes it from the DOM.
   res.type('html').send('');
 });
@@ -62,6 +67,13 @@ app.post('/api/reset', (_req, res) => {
 app.use(express.static(join(__dirname, '..', 'public')));
 
 const port = process.env.PORT || 3000;
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`twd-htmx server running at http://localhost:${port}`);
+});
+
+// Exit normally when twd-cli stops the server: Node only writes the coverage
+// data (NODE_V8_COVERAGE) on a normal exit.
+process.on('SIGTERM', () => {
+  server.close();
+  process.exit(0);
 });

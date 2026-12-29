@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TWD HTMX Example</title>
+    <title>TWD + htmx example</title>
 
-    <!-- HTMX from a CDN (https://htmx.org/docs/#installing). No build step. -->
+    <!-- htmx from a CDN (https://htmx.org/docs/#installing). No build step. -->
     <script src="https://unpkg.com/htmx.org@2.0.10/dist/htmx.min.js"></script>
 
     <!-- TWD from a CDN via an import map. Same approach as the vanilla example. -->
@@ -19,49 +19,68 @@
       }
     </script>
 
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <main id="app">
-      <section>
-        <h1>Welcome to TWD</h1>
-        <!-- A plain client-side counter (the "simple button"). -->
-        <button id="counter">Count is 0</button>
-      </section>
+    <header class="top">
+      <strong>twd-htmx</strong>
+    </header>
 
-      <section>
-        <h2>Todos</h2>
+    <div id="app">
+      <main>
+        <div class="hero">
+          <h1>Welcome to TWD</h1>
+          <p>HTML from the server, tested in the browser</p>
+        </div>
 
-        <!-- HTMX drives the whole todo list: create posts a form and swaps the
-             returned HTML list into #todo-list. -->
-        <form
-          hx-post="/api/todos"
-          hx-target="#todo-list"
-          hx-swap="innerHTML"
-          hx-on::after-request="this.reset()"
-        >
-          <div class="field">
-            <label for="title">Title</label>
-            <input id="title" name="title" type="text" />
-          </div>
-          <div class="field">
-            <label for="description">Description</label>
-            <input id="description" name="description" type="text" />
-          </div>
-          <div class="field">
-            <label for="date">Date</label>
-            <input id="date" name="date" type="text" />
-          </div>
-          <button type="submit">Create Todo</button>
-        </form>
+        <!-- Filled in by main.js when the server answers with an error. -->
+        <p id="notice" class="notice" role="alert" hidden></p>
 
-        <button hx-get="/api/todos" hx-target="#todo-list" hx-swap="innerHTML">
-          Load todos
-        </button>
+        <section>
+          <h2>Counter</h2>
+          <p class="hint">Plain JavaScript, no request.</p>
+          <button id="counter" class="btn">Count is 0</button>
+        </section>
 
-        <ul id="todo-list"></ul>
-      </section>
-    </main>
+        <section>
+          <h2>Todos</h2>
+          <p class="hint">
+            <code>hx-get</code>, <code>hx-post</code> and <code>hx-delete</code> ask the server for HTML
+            and swap it into the page.
+          </p>
+
+          <!-- Create posts the form and swaps the returned HTML list into #todo-list. -->
+          <form
+            class="todo-form"
+            hx-post="/api/todos"
+            hx-target="#todo-list"
+            hx-swap="innerHTML"
+            hx-on::after-request="if (event.detail.successful) this.reset()"
+          >
+            <div class="field">
+              <label for="title">Title</label>
+              <input id="title" name="title" type="text" required />
+            </div>
+            <div class="field">
+              <label for="description">Description</label>
+              <input id="description" name="description" type="text" />
+            </div>
+            <div class="field">
+              <label for="date">Date</label>
+              <input id="date" name="date" type="date" />
+            </div>
+            <button type="submit" class="btn primary">Create Todo</button>
+          </form>
+
+          <button class="btn" hx-get="/api/todos" hx-target="#todo-list" hx-swap="innerHTML">
+            Load todos
+          </button>
+
+          <ul id="todo-list" class="todo-list"></ul>
+        </section>
+      </main>
+    </div>
 
     <script type="module" src="/src/main.js"></script>
   </body>

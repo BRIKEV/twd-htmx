@@ -32,7 +32,9 @@ export function addTodo({ title, description, date }) {
 }
 
 export function removeTodo(id) {
+  const before = todos.length;
   todos = todos.filter((todo) => todo.id !== id);
+  return todos.length < before;
 }
 
 export function reset() {

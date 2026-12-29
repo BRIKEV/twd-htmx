@@ -10,24 +10,21 @@
 - **Default branch**: main
 - **Entry point**: public/src/main.js (manual `initTWD` block, only on `localhost`)
 - **Public folder**: public (served by `server/server.js`)
+- **Test lint**: npm run lint:twd
 - **Closing run**: full suite
 
 `twd-js` is not an npm dependency: `public/index.html` loads it from esm.sh through an
 import map (`twd-js`, `twd-js/runner`, `twd-js/bundled`). Tests live in
-`public/tests/*.twd.js` and must be registered by hand in the `initTWD({...})` map in
+`public/tests/*.twd.test.js` and must be registered by hand in the `initTWD({...})` map in
 `public/src/main.js`.
 
-Tests run against the REAL Express backend — `serviceWorker: false`, no request
-mocking, no `mock-sw.js`. Reset server state in `beforeEach` with
-`await fetch('/api/reset', { method: 'POST' })`, and use `findBy*` queries because
-HTMX swaps are async.
-
-Note: `--changed-since` only picks up files named `*.twd.test.*`, so it does not see
-this repo's `*.twd.js` tests; use `--test` to target specific tests.
+Tests run against the REAL Express backend: `serviceWorker: false`, no request
+mocking, no `mock-sw.js`, no contracts. `twd.mockRequest` sends its response as JSON, so it
+cannot return an HTML fragment.
 
 ### Runner Commands
 
-twd-cli drives its own headless browser and starts the server from `webServer.command` (`npm start`) when http://localhost:3000 is not already answering. If a server is already up, it reuses that one and leaves it running.
+twd-cli drives its own headless browser and starts the server from `webServer.command` (`npm run start:coverage`) when http://localhost:3000 is not already answering. If a server is already up, it reuses that one and leaves it running.
 
 ```bash
 # Run all tests (starts the server if needed)
@@ -45,16 +42,19 @@ Every run writes `.twd/report/`: `run.json` (the result), `summary.md` and `inde
 ## Standard Imports
 
 ```javascript
-import { twd, userEvent, screenDom } from 'twd-js';
+import { twd, userEvent, screenDom, expect } from 'twd-js';
 import { describe, it, beforeEach } from 'twd-js/runner';
-// Project-specific imports go here (added by user)
+import { openPage } from './openPage.js';
 ```
 
 ## Visit Paths
 
 ```javascript
-await twd.visit('/');
+await openPage('/');
 ```
+
+Use `openPage`, not `twd.visit` alone: a visit changes the URL but not the document, so the
+content of the previous test would stay. `openPage` also swaps in fresh HTML from the server.
 
 ## Standard beforeEach / afterEach
 
@@ -64,15 +64,12 @@ beforeEach(async () => {
 });
 ```
 
+Use `findBy*` after an action, because every swap is async. To check that something is gone,
+use `await twd.waitFor(() => expect(screenDom.queryByText('...')).to.equal(null))`.
+
+`main.js` sets `htmx.config.defaultSettleDelay = 0` on localhost, so swapped content reacts to
+clicks as soon as it is visible.
+
 ## API Service Types
 
 The backend routes (HTML fragments for HTMX) are in: `server/server.js`, seed data in `server/data.js`.
-
-## Portals and Dialogs
-
-Use `screenDomGlobal` instead of `screenDom` for elements rendered in portals (modals, dropdowns, tooltips):
-
-```javascript
-import { screenDomGlobal } from 'twd-js';
-const modal = screenDomGlobal.getByRole('dialog');
-```
