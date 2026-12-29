@@ -23,7 +23,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Seconds, before the server starts: a broken test fails here, not in the browser.
+      - name: Lint TWD tests
+        run: npm run lint:twd
+
+      # Starts the server from webServer in twd.config.json, and stops it afterwards.
+      # No contract report: contracts check mocks, and these tests have none.
       - name: Run TWD tests
         uses: BRIKEV/twd-cli/.github/actions/run@main
         with:
           contract-report: 'false'
+
+      - name: Display server coverage
+        run: npm run collect:coverage:text

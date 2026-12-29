@@ -7,12 +7,18 @@
   "scripts": {
     "start": "node server/server.js",
     "dev": "node --watch server/server.js",
-    "test:ci": "npx twd-cli run"
+    "start:coverage": "rm -rf coverage && NODE_V8_COVERAGE=coverage/tmp node server/server.js",
+    "test:ci": "npx twd-cli run",
+    "lint:twd": "twd-lint",
+    "collect:coverage:text": "c8 report --include 'server/**' --reporter=text",
+    "collect:coverage:html": "c8 report --include 'server/**' --reporter=html"
   },
   "dependencies": {
     "express": "^5.2.1"
   },
   "devDependencies": {
-    "twd-cli": "1.17.0"
+    "c8": "^12.0.0",
+    "twd-cli": "1.17.0",
+    "twd-lint": "1.0.1"
   }
 }
